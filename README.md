@@ -8,6 +8,10 @@ Supervisor: S.K.M Shadekul Islam
 
 **Live dashboard:** https://mfs-analytics-dashboard.streamlit.app
 
+## Dashboard
+The live dashboard has an **Official (N = 311) / Synthetic (N = 2,500)** toggle, filters for age group, occupation and gender, and ten tabs:
+Key findings, Sample profile, Usage (frequency, providers and provider combinations), Satisfaction & quality, Switching intention (group means, heatmap and box plots), What relates to switching (correlation, regression and a correlation heatmap), Survey items (Likert charts for all 43 items), Official vs synthetic, Data table, and Method & sources.
+
 ## Research question
 *How do mobile financial service usage frequency, satisfaction and switching intention differ across age groups and occupations in Dhaka?*
 
