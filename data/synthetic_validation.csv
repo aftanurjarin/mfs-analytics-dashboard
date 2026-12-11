@@ -1,0 +1,44 @@
+check,item,official,synthetic,difference
+share,gender=Male,0.6045,0.5936,-0.0109
+share,gender=Female,0.3955,0.4064,0.0109
+share,age_group=18-22,0.5016,0.5092,0.0076
+share,age_group=23-27,0.3344,0.3212,-0.0132
+share,age_group=28-32,0.0997,0.1028,0.0031
+share,age_group=Above 32,0.0643,0.0668,0.0025
+share,job=Student,0.5273,0.5408,0.0135
+share,job=Service Holder,0.3183,0.308,-0.0103
+share,job=Business,0.1061,0.0996,-0.0065
+share,job=Others,0.0482,0.0516,0.0034
+share,frequency=Weekly,0.463,0.4528,-0.0102
+share,frequency=Daily,0.2605,0.2716,0.0111
+share,frequency=Monthly,0.1415,0.1404,-0.0011
+share,frequency=Occasionally,0.135,0.1352,0.0002
+mean,IQ,5.336,5.337,0.001
+sd,IQ,0.9369,0.9121,-0.0248
+mean,SQ,5.3899,5.3844,-0.0055
+sd,SQ,0.9485,0.9281,-0.0204
+mean,SEQ,4.7186,4.7237,0.0051
+sd,SEQ,1.1509,1.152,0.0011
+mean,SAT,5.2789,5.2823,0.0034
+sd,SAT,1.0126,0.9924,-0.0202
+mean,EoU,5.1849,5.1919,0.007
+sd,EoU,0.9239,0.8979,-0.026
+mean,SI,5.2701,5.2739,0.0038
+sd,SI,0.9857,0.9739,-0.0118
+mean,TC,4.537,4.5316,-0.0054
+sd,TC,1.2774,1.2454,-0.032
+mean,SC,4.1559,4.1603,0.0044
+sd,SC,1.4221,1.4032,-0.0189
+mean,SWC,4.4646,4.4587,-0.0059
+sd,SWC,1.2406,1.2185,-0.0221
+mean,IL,4.8907,4.8852,-0.0055
+sd,IL,0.8758,0.862,-0.0138
+mean,SWI,3.8992,3.9103,0.011
+sd,SWI,1.5382,1.5179,-0.0203
+anova_p,SAT by age_group,0.0607,0.0884,0.0277
+anova_p,SWI by age_group,0.0127,0.0,-0.0127
+chi2_p,frequency by age_group,0.1976,0.0,-0.1976
+anova_p,SAT by job,0.3205,0.0116,-0.3089
+anova_p,SWI by job,0.0395,0.0,-0.0395
+chi2_p,frequency by job,0.3558,0.0,-0.3558
+corr,mean |difference| of construct correlations,0.0,0.0203,0.0203
