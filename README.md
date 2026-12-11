@@ -6,7 +6,7 @@ Accounting Research Project, Daffodil International University
 Author: Aftanur Jahan Jarin (253-58-031), Department of Accounting
 Supervisor: S.K.M Shadekul Islam
 
-**Live dashboard:** https://mfs-dhaka-dashboard.streamlit.app
+**Live dashboard:** https://mfs-analytics-dashboard.streamlit.app
 
 ## Research question
 *How do mobile financial service usage frequency, satisfaction and switching intention differ across age groups and occupations in Dhaka?*
