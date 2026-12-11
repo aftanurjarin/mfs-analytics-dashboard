@@ -14,7 +14,7 @@ Supervisor: S.K.M Shadekul Islam
 ## Key findings (official data, N = 311)
 - Usage frequency does not differ significantly by age group or occupation (chi-square p = 0.198 and p = 0.356). Weekly use is the most common pattern, 95% of respondents use bKash, and 55% use more than one provider.
 - Satisfaction is high in every group (about 5.3 out of 7) and does not differ significantly between groups.
-- Switching intention does differ, by age group (p = 0.013) and by occupation (p = 0.039). Users aged 28–32 and service holders are the least willing to switch provider; business users are the most willing.
+- Switching intention does differ, by age group (p = 0.013) and by occupation (p = 0.039). Users aged 28-32 and service holders are the least willing to switch provider; business users are the most willing.
 - In the OLS regression (R² = 0.39), satisfaction and ease of use are negatively associated with switching intention, while information literacy and sunk cost are positively associated with it.
 
 These are associations from cross-sectional, self-reported data. They do not show cause and effect.

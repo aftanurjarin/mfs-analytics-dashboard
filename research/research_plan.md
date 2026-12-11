@@ -13,11 +13,11 @@ Search strings used (following sir's method):
 - `intitle:"bangladesh" AND (bKash OR "mobile banking") AND (adoption OR switching OR satisfaction)`
 - `"mobile financial services" Bangladesh UTAUT age occupation`
 
-Filter: peer-reviewed journals, mostly 2021–2025, plus one classic theory paper (UTAUT) and one official data source (Global Findex).
+Filter: peer-reviewed journals, mostly 2021-2025, plus one classic theory paper (UTAUT) and one official data source (Global Findex).
 Each paper was checked on the publisher page, RePEc/IDEAS, DOAJ or the World Bank site. Papers that could not be checked were dropped.
 Journal quartile and ABS notes in the matrix are approximate. **Confirm each one with the "Rapid Journal Quality Check" Chrome extension on Google Scholar before submission.**
 
-Full five-point matrix: `research/literature_matrix.csv` (L1–L8).
+Full five-point matrix: `research/literature_matrix.csv` (L1-L8).
 
 ### Five points per paper (summary)
 
@@ -57,8 +57,8 @@ MFS (bKash, Nagad, Rocket and others) is now part of daily life in Bangladesh: 2
 
 ### Hypotheses
 - **H1:** Usage frequency is associated with age group and with occupation (chi-square test).
-- **H2:** Mean satisfaction differs across age groups and across occupations (one-way ANOVA, with Kruskal–Wallis as a check).
-- **H3:** Mean switching intention differs across age groups and across occupations (one-way ANOVA, with Kruskal–Wallis as a check).
+- **H2:** Mean satisfaction differs across age groups and across occupations (one-way ANOVA, with Kruskal-Wallis as a check).
+- **H3:** Mean switching intention differs across age groups and across occupations (one-way ANOVA, with Kruskal-Wallis as a check).
 - **H4:** Switching intention is associated with satisfaction, ease of use, switching-cost perceptions and information literacy, after controlling for age group and occupation (OLS regression).
 
 > Note: all results show association, not causation. The data are cross-sectional and self-reported.
@@ -69,10 +69,10 @@ MFS (bKash, Nagad, Rocket and others) is now part of daily life in Bangladesh: 2
 |---|---|---|---|
 | 1 | Load data | pandas `read_excel` / `read_csv` from GitHub raw link | DataFrame |
 | 2 | Overview | `shape`, `info`, `describe`, `value_counts` | Data profile |
-| 3 | Cleaning | Rename columns, strip text, fix the age label's dash, split the multi-provider text into dummies (bKash, Nagad, Rocket and others), check missing values and duplicates, check that Likert values lie in 1–7, check reverse-coded items | Clean dataset |
+| 3 | Cleaning | Rename columns, strip text, fix the age label's dash, split the multi-provider text into dummies (bKash, Nagad, Rocket and others), check missing values and duplicates, check that Likert values lie in 1-7, check reverse-coded items | Clean dataset |
 | 4 | Construct scores | Mean of items per construct (IQ, SQ, SEQ, SAT, EoU, SI, TC, SC, SWC, IL, SWI); reliability with Cronbach's alpha (NumPy formula) | 11 scores |
 | 5 | EDA by group | Crosstabs (`pd.crosstab`), group means (`groupby`) | Tables |
-| 6 | Tests | Chi-square (H1), ANOVA + Kruskal–Wallis (H2, H3), Pearson correlation and OLS (H4) using SciPy and statsmodels | p-values, effect sizes |
+| 6 | Tests | Chi-square (H1), ANOVA + Kruskal-Wallis (H2, H3), Pearson correlation and OLS (H4) using SciPy and statsmodels | p-values, effect sizes |
 | 7 | Visualisation | Matplotlib/Seaborn: bar, stacked bar, box, heatmap and coefficient plots, each with a title, axis labels and an interpretation | Figures |
 | 8 | Synthetic data | Generate 2,500 records from the official data (see protocol below); compare distributions and test results | Synthetic CSV + comparison table |
 | 9 | Dashboard | Streamlit + Plotly with an Official/Synthetic toggle, KPI cards, filters and tabs | `app.py` |
@@ -88,16 +88,16 @@ Methodology diagram: `figures/fig0_methodology.png`
 - Sample: N = 311 valid responses, with no missing values. Careless (flat-line) responses were removed by the authors.
 - Ethics: DIU ERC approval ERC/DoR/20260611. The data are anonymised.
 - Variables:
-  - Gender, Age Range (18–22, 23–27, 28–32, Above 32), Education, Job (Student, Service Holder, Business, Others)
+  - Gender, Age Range (18-22, 23-27, 28-32, Above 32), Education, Job (Student, Service Holder, Business, Others)
   - Usage frequency (Daily, Weekly, Monthly, Occasionally) and providers used (multi-response)
   - 43 Likert items (1 = strongly disagree … 7 = strongly agree)
-- Reverse-coded items: EoU1, IL1 and IL2. The README says to reverse them. However, in the shared file, EoU1 already correlates positively with EoU2–EoU4, and the authors' published EoU mean (5.185) matches the stored values without reversal. **So these items are treated as already reverse-coded and used as stored.** This decision is reported as a limitation.
+- Reverse-coded items: EoU1, IL1 and IL2. The README says to reverse them. However, in the shared file, EoU1 already correlates positively with EoU2-EoU4, and the authors' published EoU mean (5.185) matches the stored values without reversal. **So these items are treated as already reverse-coded and used as stored.** This decision is reported as a limitation.
 
 **Synthetic dataset (N = 2,500, clearly labelled SYNTHETIC):**
 - Purpose: the course requires it. It is used to demonstrate the dashboard and to check that the analysis is stable. It is **never** reported as real respondents.
 - Method:
   1. Sample demographics (age × job jointly, then gender, education, frequency and providers within each cell) from the official joint frequencies.
-  2. Generate Likert items with a Gaussian copula: use the official item correlation matrix and each item's own 1–7 distribution, with the means within each age × job group preserved.
+  2. Generate Likert items with a Gaussian copula: use the official item correlation matrix and each item's own 1-7 distribution, with the means within each age × job group preserved.
   3. Fixed seed `np.random.default_rng(42)`, so the data are random but reproducible.
 - A small, documented share of realistic errors is injected into the raw synthetic copy (duplicates, blank cells, label variants). This lets the cleaning step be demonstrated.
 - Validation: compare the official and synthetic data on proportions, construct means, the correlation matrix and the direction of the test results.
