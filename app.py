@@ -31,7 +31,7 @@ GROUPS = {"Age group": "age_group", "Occupation": "job", "Gender": "gender"}
 
 # colours (same family as the report and slides)
 NAVY, TEAL, GREY, LIGHT = "#1b2a41", "#0f6e7a", "#6b7280", "#f3f5f8"
-FREQ_COLORS = ["#1d4e89", "#3d7cc9", "#9cc0ea", "#dbe3ee"]          # ordered: daily -> occasionally
+FREQ_COLORS = ["#1b2a41", "#2e5e8c", "#8fb3d1", "#d7dce2"]          # ordered: daily -> occasionally
 PROVIDER_COLORS = ["#1d6fd6", "#e06a22", "#0a9a7e", "#d19a00"]      # categorical, CVD-checked
 FONT = dict(family="Inter, Arial, sans-serif", size=13, color="#1f2937")
 PLOT_CONFIG = {"displayModeBar": False}
@@ -42,7 +42,7 @@ st.markdown("""
 html, body, [class*="css"], .stMarkdown, .stCaption, button, input {font-family: 'Inter', sans-serif;}
 .block-container {padding-top: 1.6rem; max-width: 1280px;}
 /* header band */
-.hero {background: linear-gradient(115deg, #1b2a41 0%, #173f55 55%, #0f6e7a 100%); color: #fff; border-radius: 14px; padding: 26px 30px 22px; margin-bottom: 18px;}
+.hero {background: #1b2a41; color: #fff; border-radius: 14px; padding: 26px 30px 22px; margin-bottom: 18px;}
 .hero .kicker {color: #9fb3c8; font-size: 0.78rem; font-weight: 600; letter-spacing: .06em; margin-bottom: 6px;}
 .hero h1 {color: #fff; font-size: 1.85rem !important; line-height: 1.2 !important; margin: 0 0 8px 0; padding: 0;}
 .hero .rq {color: #d5dee8; font-size: 1rem; margin: 0 0 14px 0; max-width: 900px;}
@@ -54,19 +54,13 @@ html, body, [class*="css"], .stMarkdown, .stCaption, button, input {font-family:
       box-shadow: 0 1px 2px rgba(16,24,40,.04);}
 .kpi .lbl {color: #4b5563; font-size: 0.82rem; font-weight: 500;}
 .kpi .val {color: #1b2a41; font-size: 1.75rem; font-weight: 700; line-height: 1.25; margin: 2px 0;}
-.kpi.c1 {background: #eef2f7; border-color: #dbe3ee;} .kpi.c1 .val {color: #1b2a41;}
-.kpi.c2 {background: #e6f4f3; border-color: #c7e6e3;} .kpi.c2 .val {color: #0f6e7a;}
-.kpi.c3 {background: #fdf3e3; border-color: #f3dfb9;} .kpi.c3 .val {color: #9a5b06;}
-.kpi.c4 {background: #e8f0fb; border-color: #cddcf3;} .kpi.c4 .val {color: #1d5fb8;}
-.kpi.c5 {background: #f0edfb; border-color: #dcd5f3;} .kpi.c5 .val {color: #5b45b0;}
-.kpi.c6 {background: #fcebf3; border-color: #f3d0e1;} .kpi.c6 .val {color: #b0306a;}
 .kpi .sub {color: #6b7280; font-size: 0.76rem; line-height: 1.3;}
 /* tabs */
 .stTabs [data-baseweb="tab-list"] {gap: 6px; border-bottom: 1px solid #e3e7ec;}
 .stTabs [data-baseweb="tab"] {font-weight: 500; padding: 10px 6px;}
 /* question / answer box at the top of each tab */
-.qa {background: #eef7f6; border: 1px solid #d3ebe8; border-radius: 12px; padding: 14px 18px; margin: 6px 0 14px 0;}
-.qa .q {color: #0f6e7a; font-size: 0.8rem; font-weight: 600; letter-spacing: .02em; margin-bottom: 4px;}
+.qa {background: #f3f5f8; border-radius: 12px; padding: 14px 18px; margin: 6px 0 14px 0;}
+.qa .q {color: #6b7280; font-size: 0.8rem; font-weight: 600; letter-spacing: .02em; margin-bottom: 4px;}
 .qa .a {color: #1b2a41; font-size: 1.02rem; font-weight: 500;}
 /* finding cards */
 .finding {background: #fff; border: 1px solid #e3e7ec; border-radius: 12px; padding: 16px 18px; min-height: 205px;
@@ -75,8 +69,7 @@ html, body, [class*="css"], .stMarkdown, .stCaption, button, input {font-family:
 .finding p {margin: 0; color: #374151; font-size: 0.93rem; line-height: 1.5;}
 .finding .tag {display: inline-block; font-size: 0.72rem; font-weight: 600; padding: 2px 9px;
                border-radius: 999px; margin-bottom: 10px;}
-.yes {background: #d9eef0; color: #0f6e7a;}
-.finding.sig {background: #eef7f6; border-color: #c7e6e3;} .no {background: #eceef1; color: #4b5563;}
+.yes {background: #d9eef0; color: #0f6e7a;} .no {background: #eceef1; color: #4b5563;}
 .footer {color: #6b7280; font-size: 0.82rem; border-top: 1px solid #e3e7ec; padding-top: 12px; margin-top: 30px;}
 </style>
 """, unsafe_allow_html=True)
@@ -145,7 +138,7 @@ def bar_with_ci(df, group, var, title, color=TEAL, highlight=None):
     g = mean_ci(df, group, var)
     if highlight and len(g) > 1:
         idx = g["mean"].idxmin() if highlight == "min" else g["mean"].idxmax()
-        color = [TEAL if i == idx else "#56708f" for i in g.index]   # steel blue: white labels stay readable (5.1:1)
+        color = [TEAL if i == idx else "#64748b" for i in g.index]   # slate: white labels stay readable (4.8:1)
     # bars start at 1 (the lowest point of the 1-7 scale); the value is printed inside the bar
     fig = go.Figure(go.Bar(
         x=g[group].astype(str), y=g["mean"] - 1, base=1, marker_color=color,
@@ -209,8 +202,8 @@ kpis = [
     ("Multi-provider", f"{df['multi_provider'].mean():.0%}", "use two or more MFS apps"),
     ("bKash users", f"{df['uses_bKash'].mean():.0%}", "use bKash (alone or with others)"),
 ]
-for i, (col, (lbl, val, sub)) in enumerate(zip(st.columns(6), kpis), start=1):
-    col.markdown(f'<div class="kpi c{i}"><div class="lbl">{lbl}</div><div class="val">{val}</div>'
+for col, (lbl, val, sub) in zip(st.columns(6), kpis):
+    col.markdown(f'<div class="kpi"><div class="lbl">{lbl}</div><div class="val">{val}</div>'
                  f'<div class="sub">{sub}</div></div>', unsafe_allow_html=True)
 st.write("")
 
@@ -250,8 +243,7 @@ with tabs[0]:
     ]
     cols = st.columns(3)
     for c, (h, t, body) in zip(cols, cards):
-        cls = "finding sig" if "tag yes" in t else "finding"
-        c.markdown(f'<div class="{cls}">{t}<h4>{h}</h4><p>{body}</p></div>', unsafe_allow_html=True)
+        c.markdown(f'<div class="finding">{t}<h4>{h}</h4><p>{body}</p></div>', unsafe_allow_html=True)
 
     st.write("")
     c1, c2 = st.columns(2)
@@ -370,7 +362,7 @@ with tabs[4]:
     r = df[list(CONSTRUCTS)].corr()["SWI"].drop("SWI").sort_values()
     fig = go.Figure(go.Bar(
         x=r.values, y=[CONSTRUCTS[i] for i in r.index], orientation="h",
-        marker_color=[TEAL if v > 0 else "#9ca3af" for v in r.values],
+        marker_color=[NAVY if v > 0 else "#9ca3af" for v in r.values],
         text=[f"{v:.2f}" for v in r.values], textposition="outside", cliponaxis=False,
         hovertemplate="%{y}: r = %{x:.2f}<extra></extra>"))
     fig.update_layout(title="Correlation of each perception with switching intention",
