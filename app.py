@@ -28,6 +28,33 @@ CONSTRUCTS = {"SAT": "Satisfaction", "EoU": "Ease of use", "IQ": "Information qu
               "SWC": "Switching cost", "IL": "Information literacy",
               "SWI": "Switching intention"}
 GROUPS = {"Age group": "age_group", "Occupation": "job", "Gender": "gender"}
+ITEMS = {
+    "IQ1": "MFS provides me with all the useful information", "IQ2": "MFS provides all the complete information I need",
+    "IQ3": "MFS provides me with information about transactions", "IQ4": "MFS provides all the current information",
+    "SQ1": "The MFS website/app is easy to use", "SQ2": "MFS has a reliable security system",
+    "SQ3": "The interface of MFS is designed well", "SQ4": "Transaction processing is quick",
+    "SEQ1": "Staff are available to assist the customer", "SEQ2": "MFS provides services for safety",
+    "SEQ3": "Questions or complaints are always resolved satisfactorily", "SEQ4": "Service fees are stable and competitive",
+    "SAT1": "I'm satisfied with MFS transaction processing", "SAT2": "I made the right decision to use MFS",
+    "SAT3": "MFS provides all the services I expected", "SAT4": "Overall, I am satisfied with MFS",
+    "EoU1": "MFS is inflexible to interact with (reverse-coded)", "EoU2": "It is easy to get MFS to do what I want",
+    "EoU3": "My interaction with MFS is easy to understand", "EoU4": "It is easy to remember how to do tasks in MFS",
+    "SI1": "My colleagues and friends think I should use MFS", "SI2": "People I know think using MFS is better",
+    "SI3": "People who influence me think I should use other MFS", "SI4": "People important to me think I should use other MFS",
+    "TC1": "Switching to a new MFS would take a lot of time and effort", "TC2": "The time and effort to switch are high",
+    "TC3": "Switching to a new MFS would be a hassle", "TC4": "Learning an alternative MFS would take considerable effort",
+    "SC1": "A lot of energy, time and effort has gone into my MFS", "SC2": "Overall, I have invested a lot in my MFS",
+    "SC3": "I have spent a lot of time and effort on my MFS", "SC4": "I have invested much into using my MFS",
+    "SWC1": "I have put a lot of effort into mastering my current way", "SWC2": "Switching would take a lot of time and effort",
+    "SWC3": "Switching could cause unexpected hassles", "SWC4": "I would lose a lot if I switched",
+    "IL1": "I am sometimes unsure how much information I need (reverse-coded)", "IL2": "I am not confident the information is accurate (reverse-coded)",
+    "IL3": "I understand how information is organised in my MFS", "IL4": "I can easily get the right information when needed",
+    "SWI1": "I am considering switching from my current service", "SWI2": "The likelihood of me switching is high",
+    "SWI3": "I am determined to switch to another service",
+}
+LIKERT_LABELS = ["1 Strongly disagree", "2 Disagree", "3 Somewhat disagree", "4 Neutral",
+                 "5 Somewhat agree", "6 Agree", "7 Strongly agree"]
+LIKERT_COLORS = ["#8c510a", "#c8955a", "#ead5b0", "#e5e7eb", "#b7dedb", "#4fa3ad", "#0f6e7a"]  # diverging, grey middle
 
 # colours (same family as the report and slides)
 NAVY, TEAL, GREY, LIGHT = "#1b2a41", "#0f6e7a", "#6b7280", "#f3f5f8"
@@ -207,8 +234,9 @@ for col, (lbl, val, sub) in zip(st.columns(6), kpis):
                  f'<div class="sub">{sub}</div></div>', unsafe_allow_html=True)
 st.write("")
 
-tabs = st.tabs(["Key findings", "Usage", "Satisfaction & quality", "Switching intention",
-                "What relates to switching", "Data table", "Method & sources"])
+tabs = st.tabs(["Key findings", "Sample profile", "Usage", "Satisfaction & quality", "Switching intention",
+                "What relates to switching", "Survey items", "Official vs synthetic", "Data table",
+                "Method & sources"])
 
 # ---------------------------------------------------------------- Key findings
 with tabs[0]:
@@ -256,8 +284,34 @@ with tabs[0]:
                "neutral point (4). "
                "These are associations, not causes.")
 
-# ---------------------------------------------------------------- Usage
+# ---------------------------------------------------------------- Sample profile
 with tabs[1]:
+    qa("Who answered the survey?",
+       f"{len(df):,} MFS users: {(df['gender'] == 'Male').mean():.0%} male, "
+       f"{(df['age_group'] == '18-22').mean():.0%} aged 18-22 and {(df['job'] == 'Student').mean():.0%} students. "
+       "Older and business respondents are fewer, so their results are less precise.")
+    EDU_ORDER = ["HSC", "Graduate", "Postgraduate", "Above Postgraduate"]
+    panels = [("gender", "Gender", ["Male", "Female"]), ("age_group", "Age group", AGE_ORDER),
+              ("job", "Occupation", JOB_ORDER), ("education", "Education", EDU_ORDER)]
+    cols = st.columns(2)
+    for k, (col, title, order) in enumerate(panels):
+        counts = df[col].astype(str).value_counts()
+        order = [o for o in order if o in counts.index] + [o for o in counts.index if o not in order]
+        counts = counts.reindex(order)
+        share = counts / counts.sum() * 100
+        fig = go.Figure(go.Bar(
+            x=counts.values, y=counts.index, orientation="h", marker_color=NAVY,
+            text=[f"{n:,}  ({s:.0f}%)" for n, s in zip(counts.values, share.values)],
+            textposition="outside", cliponaxis=False,
+            hovertemplate="%{y}: %{x:,} respondents<extra></extra>"))
+        fig.update_layout(title=f"Respondents by {title.lower()}",
+                          xaxis=dict(title="Number of respondents", range=[0, counts.max() * 1.3]),
+                          yaxis=dict(autorange="reversed", title=""))
+        cols[k % 2].plotly_chart(style(fig, 300), width="stretch", config=PLOT_CONFIG, key=f"prof_{col}")
+    st.caption("Bars show the number of respondents; the share of the selected sample is in brackets.")
+
+# ---------------------------------------------------------------- Usage
+with tabs[2]:
     by_label = st.radio("Compare by", list(GROUPS), horizontal=True, key="usage_by")
     by = GROUPS[by_label]
     _ct = pd.crosstab(df[by], df["frequency"])
@@ -290,6 +344,17 @@ with tabs[1]:
                       marker_line_color="white", marker_line_width=2)
     c2.plotly_chart(style(fig, 420), width="stretch", config=PLOT_CONFIG)
 
+    _rank = {p: i for i, p in enumerate(["bKash", "Nagad", "Rocket", "Upay", "CellFin", "NexusPay"])}
+    combo = (df["providers"].str.split(",")
+             .apply(lambda xs: " + ".join(sorted((x.strip() for x in xs), key=lambda v: (_rank.get(v, 99), v))))
+             .value_counts(normalize=True).mul(100).head(8).sort_values())
+    fig = go.Figure(go.Bar(x=combo.values, y=combo.index, orientation="h", marker_color=NAVY,
+                           text=[f"{v:.1f}%" for v in combo.values], textposition="outside", cliponaxis=False,
+                           hovertemplate="%{y}: %{x:.1f}% of respondents<extra></extra>"))
+    fig.update_layout(title="Which MFS apps people use together (top 8 combinations)",
+                      xaxis=dict(title="Share of respondents (%)", range=[0, combo.max() * 1.18]), yaxis_title="")
+    st.plotly_chart(style(fig, 380), width="stretch", config=PLOT_CONFIG)
+
     table = pd.crosstab(df[by], df["frequency"])
     if min(table.shape) < 2:
         st.info("Select at least two groups to run the chi-square test.")
@@ -300,7 +365,7 @@ with tabs[1]:
                    else "No significant association: all groups use MFS at a similar rhythm."))
 
 # ---------------------------------------------------------------- Satisfaction
-with tabs[2]:
+with tabs[3]:
     var = st.selectbox("Perception", ["SAT", "EoU", "IQ", "SQ", "SEQ"],
                        format_func=lambda v: CONSTRUCTS[v])
     _pa, _pj = anova(df, "age_group", var)[1], anova(df, "job", var)[1]
@@ -320,7 +385,7 @@ with tabs[2]:
                "The dotted line marks the neutral point (4) of the 1–7 scale.")
 
 # ---------------------------------------------------------------- Switching
-with tabs[3]:
+with tabs[4]:
     _sa = df.groupby("age_group", observed=True)["SWI"].mean()
     _sj = df.groupby("job", observed=True)["SWI"].mean()
     qa("Which groups are most and least likely to switch to another MFS provider?",
@@ -355,8 +420,20 @@ with tabs[3]:
                "Age and occupation overlap: most 18–22 year olds are students and most respondents above 28 "
                "are service holders.")
 
+    st.markdown("##### How spread out are the answers?")
+    b1, b2 = st.columns(2)
+    for col, grp in ((b1, "age_group"), (b2, "job")):
+        fig = px.box(df, x=grp, y="SWI", category_orders={grp: order_of(grp)}, points="outliers",
+                     color_discrete_sequence=[NAVY], labels={grp: label_of(grp), "SWI": "Switching intention (1-7)"},
+                     title=f"Distribution of switching intention by {label_of(grp).lower()}")
+        fig.update_traces(fillcolor="rgba(15,110,122,0.25)", line_color=NAVY, marker_color=NAVY)
+        fig.update_layout(yaxis=dict(range=[0.8, 7.2]))
+        col.plotly_chart(style(fig, 400), width="stretch", config=PLOT_CONFIG, key=f"box_{grp}")
+    st.caption("The box shows the middle 50% of answers, the line inside is the median, and the whiskers show the "
+               "usual range. Wide boxes mean people in that group disagree with each other more.")
+
 # ---------------------------------------------------------------- Drivers
-with tabs[4]:
+with tabs[5]:
     answer_box = st.container()
     c1, c2 = st.columns(2)
     r = df[list(CONSTRUCTS)].corr()["SWI"].drop("SWI").sort_values()
@@ -402,8 +479,85 @@ with tabs[4]:
     st.caption("Associations only, not causes. The regression controls for age group and occupation and uses "
                "the respondents selected in the filters.")
 
+    cm = df[list(CONSTRUCTS)].corr()
+    names = [CONSTRUCTS[c] for c in cm.columns]
+    fig = go.Figure(go.Heatmap(z=cm.values, x=names, y=names, zmin=-1, zmax=1,
+                               colorscale=[[0, "#8c510a"], [0.5, "#f5f5f5"], [1, "#0f6e7a"]],
+                               text=np.round(cm.values, 2), texttemplate="%{text:.2f}", textfont=dict(size=10),
+                               colorbar=dict(title="r", thickness=12), xgap=1, ygap=1,
+                               hovertemplate="%{y} and %{x}: r = %{z:.2f}<extra></extra>"))
+    fig.update_layout(title="How the 11 perceptions relate to each other (Pearson r)",
+                      xaxis=dict(tickangle=-40), yaxis=dict(autorange="reversed"))
+    st.plotly_chart(style(fig, 560), width="stretch", config=PLOT_CONFIG)
+    st.caption("Teal = the two perceptions rise together; brown = one rises while the other falls; "
+               "white = no relationship.")
+
+# ---------------------------------------------------------------- Survey items
+with tabs[6]:
+    cvar = st.selectbox("Construct", list(CONSTRUCTS), index=list(CONSTRUCTS).index("SWI"),
+                        format_func=lambda v: CONSTRUCTS[v], key="items_construct")
+    item_cols = [c for c in ITEMS if c.rstrip("0123456789") == cvar and c in df.columns]
+    rows = []
+    for c in item_cols:
+        dist = df[c].round().clip(1, 7).value_counts(normalize=True).reindex(range(1, 8), fill_value=0) * 100
+        rows.append(dist.values)
+    dist = pd.DataFrame(rows, index=item_cols, columns=range(1, 8))
+    agree = dist[[5, 6, 7]].sum(axis=1)
+    disagree = dist[[1, 2, 3]].sum(axis=1)
+    qa(f"How did people answer the {CONSTRUCTS[cvar].lower()} questions?",
+       f"On average {agree.mean():.0f}% agree (5-7) and {disagree.mean():.0f}% disagree (1-3) with these statements; "
+       f"the rest are neutral.")
+    import textwrap
+    labels = [f"<b>{c}</b>  " + "<br>".join(textwrap.wrap(ITEMS[c], 42)) for c in item_cols]
+    fig = go.Figure()
+    for lvl, name, colr in zip(range(1, 8), LIKERT_LABELS, LIKERT_COLORS):
+        fig.add_trace(go.Bar(
+            y=labels, x=dist[lvl].values, name=name, orientation="h", marker_color=colr,
+            marker_line=dict(color="white", width=1),
+            text=[f"{v:.0f}%" if v >= 7 else "" for v in dist[lvl].values], textposition="inside",
+            insidetextanchor="middle", textfont=dict(color="white" if lvl in (1, 2, 6, 7) else "#1f2937", size=11),
+            hovertemplate="%{y}<br>" + name + ": %{x:.1f}%<extra></extra>"))
+    fig.update_layout(barmode="stack", title=f"Answers to each {CONSTRUCTS[cvar].lower()} item (row %)",
+                      xaxis=dict(title="Share of respondents (%)", range=[0, 100]),
+                      yaxis=dict(autorange="reversed", title=""),
+                      legend=dict(orientation="h", yanchor="top", y=-0.25, x=0, title="", traceorder="normal"))
+    st.plotly_chart(style(fig, 170 + 85 * len(item_cols)), width="stretch", config=PLOT_CONFIG)
+    st.caption("Brown = disagree, grey = neutral, teal = agree. Items marked 'reverse-coded' are stored so that a "
+               "higher answer means the positive side (for example, more flexible).")
+
+# ---------------------------------------------------------------- Official vs synthetic
+with tabs[7]:
+    off = load("mfs_official_clean.csv")
+    syn = load("mfs_synthetic_2500_clean.csv")
+    off = off[off["age_group"].isin(ages) & off["job"].isin(jobs) & off["gender"].isin(genders)]
+    syn = syn[syn["age_group"].isin(ages) & syn["job"].isin(jobs) & syn["gender"].isin(genders)]
+    m = pd.DataFrame({"Official": off[list(CONSTRUCTS)].mean(), "Synthetic": syn[list(CONSTRUCTS)].mean()})
+    gap = (m["Synthetic"] - m["Official"]).abs()
+    qa("Does the synthetic data look like the real survey?",
+       f"Yes. Across the 11 perceptions the synthetic means differ from the official ones by {gap.mean():.2f} points "
+       f"on average (largest gap {gap.max():.2f}, for {CONSTRUCTS[gap.idxmax()].lower()}). "
+       f"Official N = {len(off):,}; synthetic N = {len(syn):,}.")
+    c1, c2 = st.columns(2)
+    fig = go.Figure()
+    for name, colr in (("Official", NAVY), ("Synthetic", "#9cc0ea")):
+        fig.add_trace(go.Bar(x=[CONSTRUCTS[c] for c in m.index], y=m[name], name=f"{name}",
+                             marker_color=colr, hovertemplate="%{x}<br>" + name + ": %{y:.2f}<extra></extra>"))
+    fig.update_layout(barmode="group", title="Mean of each perception: official vs synthetic",
+                      yaxis=dict(title="Mean (1-7)", range=[1, 7]), xaxis=dict(tickangle=-40, title=""),
+                      legend=dict(orientation="h", y=1.08, x=0))
+    c1.plotly_chart(style(fig, 440), width="stretch", config=PLOT_CONFIG)
+    both = pd.concat([off[["SWI"]].assign(Data="Official"), syn[["SWI"]].assign(Data="Synthetic")])
+    fig = px.histogram(both, x="SWI", color="Data", histnorm="percent", barmode="group", nbins=7,
+                       color_discrete_map={"Official": NAVY, "Synthetic": "#9cc0ea"},
+                       labels={"SWI": "Switching intention (1-7)"},
+                       title="Spread of switching intention: official vs synthetic")
+    fig.update_layout(yaxis_title="Share of respondents (%)", legend=dict(orientation="h", y=1.08, x=0, title=""))
+    c2.plotly_chart(style(fig, 440), width="stretch", config=PLOT_CONFIG)
+    st.caption("The synthetic records are artificial. They copy the official patterns for the dashboard demo and "
+               "add no new information about real users.")
+
 # ---------------------------------------------------------------- Data table
-with tabs[5]:
+with tabs[8]:
     show = {"respondent_id": "ID", "gender": "Gender", "age_group": "Age group", "education": "Education",
             "job": "Occupation", "frequency": "Frequency", "providers": "Providers",
             "n_providers": "No. of providers", **CONSTRUCTS}
@@ -425,7 +579,7 @@ with tabs[5]:
     })
 
 # ---------------------------------------------------------------- Method
-with tabs[6]:
+with tabs[9]:
     st.markdown("""
 #### Scope
 - **Population:** mobile financial service users in urban and peri-urban areas in and around Dhaka, Bangladesh.
